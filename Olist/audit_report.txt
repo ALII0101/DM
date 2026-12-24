@@ -1,0 +1,164 @@
+
+==============================================================================
+PART 1: RAW DATA (Olist\data) - what the data really contains
+==============================================================================
+  customers: rows: 99441
+  customers: null cells: 0
+  geo: rows: 1000163
+  geo: null cells: 0
+  items: rows: 112650
+  items: null cells: 0
+  payments: rows: 103886
+  payments: null cells: 0
+  reviews: rows: 99224
+  reviews: null cells: 145903
+  orders: rows: 99441
+  orders: null cells: 4908
+  products: rows: 32951
+  products: null cells: 2448
+  sellers: rows: 3095
+  sellers: null cells: 0
+  trans: rows: 71
+  trans: null cells: 0
+  customers: unique people (customer_unique_id): 96096
+  orders: purchase range: 2016-09-04 21:15:19 -> 2018-10-17 17:30:18
+  orders: status counts: {'delivered': 96478, 'shipped': 1107, 'canceled': 625, 'unavailable': 609, 'invoiced': 314, 'processing': 301, 'created': 5, 'approved': 2}
+  orders: delivery_days min / median / p99 / max: 0.0 / 10.0 / 46.0 / 209.0
+  orders: delivery_days > 60: 288
+  items: price sum / freight sum: 13,591,643.70 / 2,251,909.54
+  items: price max / p99: 6,735.00 / 890.00
+  payments: value sum: 16,008,872.12
+  payments: type counts: {'credit_card': 76795, 'boleto': 19784, 'voucher': 5775, 'debit_card': 1529, 'not_defined': 3}
+  reviews: score counts: {1: 11424, 2: 3151, 3: 8179, 4: 19142, 5: 57328}
+  reviews: comment title / message nulls: 87656 / 58247
+  products: distinct categories: 73
+  geo: unique zip prefixes: 19015
+  -- issues flagged: 28 of 87 checks --
+  [!] geo: exact duplicate rows: 261831
+  [!] geo: cells with leading/trailing spaces: 1
+  [!] reviews: cells with leading/trailing spaces: 11449
+  [!] customers: city has digits or @ or /: 1
+  [!] sellers: city has non-ASCII: 3
+  [!] sellers: city has digits or @ or /: 18
+  [!] orders: carrier date before approval: 1359
+  [!] orders: customer delivery before carrier date: 23
+  [!] orders: status delivered but no delivery date: 8
+  [!] orders: delivery date present but status not delivered: 6
+  [!] payments: value = 0: 9
+  [!] payments: type not in the 4 known types: 3
+  [!] payments: installments < 1: 2
+  [!] payments: orders with gaps in payment_sequential: 80
+  [!] reviews: duplicate review_id (extra rows): 814
+  [!] reviews: orders with more than one review: 547
+  [!] products: category missing: 610
+  [!] products: weight = 0: 4
+  [!] products: photos qty missing: 610
+  [!] geo: points outside Brazil box (approx lat -34..6, lng -74..-28): 31
+  [!] geo: zip codes mapped to >1 state: 8
+  [!] x: orders without items: 775
+  [!] x: orders without payments: 1
+  [!] x: orders without reviews: 768
+  [!] x: product categories missing in translation (distinct): 2
+  [!] x: customers whose zip is not in geolocation: 278
+  [!] x: sellers whose zip is not in geolocation: 7
+  [!] x: orders where payments != items price+freight (tol 0.01): 378
+
+==============================================================================
+PART 2: CLEANED (Olist\data_cleaned) vs RAW
+==============================================================================
+  customers: rows: raw=99441 | cleaned=99441
+  customers: null cells: raw=0 | cleaned=0
+  geo: rows: raw=1000163 | cleaned=19015
+  geo: null cells: raw=0 | cleaned=0
+  items: rows: raw=112650 | cleaned=112650
+  items: null cells: raw=0 | cleaned=0
+  payments: rows: raw=103886 | cleaned=103886
+  payments: null cells: raw=0 | cleaned=0
+  reviews: rows: raw=99224 | cleaned=99224
+  reviews: null cells: raw=145903 | cleaned=29
+  orders: rows: raw=99441 | cleaned=99441
+  orders: null cells: raw=4908 | cleaned=4908
+  products: rows: raw=32951 | cleaned=32951
+  products: null cells: raw=2448 | cleaned=1838
+  sellers: rows: raw=3095 | cleaned=3095
+  sellers: null cells: raw=0 | cleaned=0
+  trans: rows: raw=71 | cleaned=74
+  trans: null cells: raw=0 | cleaned=0
+
+                                                           check    raw  cleaned    status
+                                       geo: exact duplicate rows 261831        0     FIXED
+                         geo: cells with leading/trailing spaces      1        0     FIXED
+                     reviews: cells with leading/trailing spaces  11449        0     FIXED
+                            customers: city has digits or @ or /      1        1 unchanged
+                                     sellers: city has non-ASCII      3        3 unchanged
+                              sellers: city has digits or @ or /     18       18 unchanged
+                            orders: carrier date before approval   1359     1359 unchanged
+                   orders: customer delivery before carrier date     23       23 unchanged
+                   orders: status delivered but no delivery date      8        8 unchanged
+          orders: delivery date present but status not delivered      6        6 unchanged
+                                             payments: value = 0      9        9 unchanged
+                         payments: type not in the 4 known types      3        3 unchanged
+                                      payments: installments < 1      2        2 unchanged
+                payments: orders with gaps in payment_sequential     80       80 unchanged
+                       reviews: duplicate review_id (extra rows)    814      814 unchanged
+                       reviews: orders with more than one review    547      547 unchanged
+                                      products: category missing    610        0     FIXED
+                                            products: weight = 0      4        4 unchanged
+                                    products: photos qty missing    610      610 unchanged
+geo: points outside Brazil box (approx lat -34..6, lng -74..-28)     31        9   reduced
+                               geo: zip codes mapped to >1 state      8        0     FIXED
+                                         x: orders without items    775      775 unchanged
+                                      x: orders without payments      1        1 unchanged
+                                       x: orders without reviews    768      768 unchanged
+         x: product categories missing in translation (distinct)      2        0     FIXED
+                    x: customers whose zip is not in geolocation    278      278 unchanged
+                      x: sellers whose zip is not in geolocation      7        7 unchanged
+      x: orders where payments != items price+freight (tol 0.01)    378      378 unchanged
+
+  STILL > 0 AFTER CLEANING: 22 checks
+   - customers: city has digits or @ or /: 1
+   - sellers: city has non-ASCII: 3
+   - sellers: city has digits or @ or /: 18
+   - orders: carrier date before approval: 1359
+   - orders: customer delivery before carrier date: 23
+   - orders: status delivered but no delivery date: 8
+   - orders: delivery date present but status not delivered: 6
+   - payments: value = 0: 9
+   - payments: type not in the 4 known types: 3
+   - payments: installments < 1: 2
+   - payments: orders with gaps in payment_sequential: 80
+   - reviews: duplicate review_id (extra rows): 814
+   - reviews: orders with more than one review: 547
+   - products: weight = 0: 4
+   - products: photos qty missing: 610
+   - geo: points outside Brazil box (approx lat -34..6, lng -74..-28): 9
+   - x: orders without items: 775
+   - x: orders without payments: 1
+   - x: orders without reviews: 768
+   - x: customers whose zip is not in geolocation: 278
+   - x: sellers whose zip is not in geolocation: 7
+   - x: orders where payments != items price+freight (tol 0.01): 378
+
+==============================================================================
+PART 3: POWER BI READY FILES (Olist\powerbi_ready)
+==============================================================================
+  bi customers: rows: 99441
+  bi items: rows: 112650
+  bi payments: rows: 103886
+  bi reviews: rows: 98673
+  bi orders: rows: 99441
+  bi products: rows: 32951
+  bi sellers: rows: 3095
+  bi products: 'Unknown' category products: 610
+  bi products: distinct categories: 74
+  bi orders: delivery_days median / p99 / max: 10.0 / 46.0 / 209.0
+  bi orders: delivery_days > 60: 288
+  bi orders: is_late measured / late / late %: 96476 / 6535 / 6.77%
+  bi orders: delivery_status counts: {'On time': 89941, 'Late': 6535, nan: 2965}
+  bi orders: purchase range: 2016-09-04 21:15:19 -> 2018-10-17 17:30:18
+  bi orders: outside 2017-01..2018-08: 349
+  -- issues flagged: 2 of 17 checks --
+  [!] bi payments: payment_type = not_defined rows: 3
+  [!] bi payments: value = 0 rows: 9
+
+Report saved to: D:\dm-project\Olist\audit_report.txt
